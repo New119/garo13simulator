@@ -1,0 +1,97 @@
+:root {
+  --bg: #15161a;
+  --panel: #1f2127;
+  --panel2: #282a32;
+  --line: #363944;
+  --text: #e9e9ee;
+  --muted: #9a9cab;
+  --accent: #d9a92e;
+  --pos: #4fb37a;
+  --neg: #e0605a;
+  --normal: #3a6fd8;
+  --kyusen: #3f9a5a;
+  --lt: #d96a2b;
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.app { max-width: 880px; margin: 0 auto; padding: 0 12px 32px; }
+header { position: sticky; top: 0; background: var(--bg); padding-top: 12px; z-index: 1; }
+h1 { font-size: 1.15rem; margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+h1 span { font-size: 0.8rem; color: var(--muted); font-weight: normal; }
+h3 { font-size: 1rem; margin: 0 0 10px; }
+h4 { font-size: 0.9rem; margin: 14px 0 6px; color: var(--muted); }
+nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: none; border-bottom: 3px solid transparent; border-radius: 0; color: var(--muted); padding: 10px 12px; }
+.tab.selected { color: var(--text); border-bottom-color: var(--accent); }
+main section { background: var(--panel); border-radius: 10px; padding: 14px; margin-top: 12px; }
+button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #1a1405; font-weight: bold; }
+button.active { background: var(--neg); border-color: var(--neg); }
+.muted { color: var(--muted); }
+.small { font-size: 0.8rem; }
+.pos { color: var(--pos); }
+.neg { color: var(--neg); }
+
+/* 遊技画面 */
+.machine { border-top: 4px solid var(--normal); }
+.machine.state-kyusen { border-top-color: var(--kyusen); }
+.machine.state-lt { border-top-color: var(--lt); }
+.state-badge { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.state-badge strong { font-size: 1.2rem; }
+.shoot { font-size: 0.75rem; padding: 2px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); }
+.remain { margin-left: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
+.reel { margin: 14px 0; min-height: 120px; border-radius: 10px; background: #0e0f12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.reel.hit { background: linear-gradient(160deg, #3b2c08, #0e0f12 70%); outline: 2px solid var(--accent); }
+.reel .idle, .reel .miss { color: var(--muted); }
+.hit-title { color: var(--accent); font-size: 1.6rem; font-weight: bold; letter-spacing: 0.2em; }
+.hit-label { font-weight: bold; }
+.hit-payout { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.hit-next { color: var(--muted); font-size: 0.85rem; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.buttons .primary { flex: 1 1 120px; font-size: 1.1rem; }
+
+.counters, .stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.counter, .stat { background: var(--panel2); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
+.c-label { font-size: 0.75rem; color: var(--muted); }
+.c-value { font-size: 1.1rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+.c-sub { font-size: 0.75rem; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: normal; }
+tr.first td { color: var(--accent); }
+.history { overflow-x: auto; }
+
+/* 設定フォーム */
+.config { border: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.config label { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+.config label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+.config details { grid-column: 1 / -1; font-size: 0.85rem; }
+.config details label { margin-top: 8px; }
+.run { display: flex; gap: 10px; align-items: center; }
+.run progress { flex: 1; }
+
+/* グラフ */
+.chart { width: 100%; height: auto; display: block; margin-top: 8px; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .zero { stroke: var(--muted); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font-size: 11px; }
+.chart .axis-label { fill: var(--muted); font-size: 11px; }
+.chart .bar { fill: var(--accent); }
+.chart .bar.pos { fill: var(--pos); }
+.chart .bar.neg { fill: var(--neg); }
+.chart .line { fill: none; }
+.chart .line.sub { stroke: #555a69; stroke-width: 1; }
+.chart .line.main { stroke: var(--accent); stroke-width: 2; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 0.75rem; padding: 4px 8px; }
+.chip.selected { background: var(--accent); color: #1a1405; border-color: var(--accent); }
+
+footer { margin-top: 24px; font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+.nw { white-space: nowrap; }

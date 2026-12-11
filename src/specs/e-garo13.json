@@ -1,0 +1,72 @@
+{
+  "name": "e牙狼13 ハガネを継ぐ者",
+  "source": "DMMぱちタウン機種ページ（https://p-town.dmm.com/machines/5153）、公開されている振り分け図（払い出し出玉・独自調査値）ほか。詳細は docs/企画書.md 第5章。",
+  "notes": [
+    "図柄揃い時の LT 当り（約1000個 / 約1500個）の内訳は未確定のため半々としている。",
+    "PREMIUM BONUS（約6000個 / 約7500個）の内訳は未確定のため半々としている。",
+    "GARO CHARGE 約300個の確率は、トータル 1/349 と図柄揃い 1/437 の差から逆算した値。",
+    "玖千ノ宴の約9000個は、約33%で LT、残りは玖千ノ宴に戻るものとして分けている。"
+  ],
+  "initialState": "normal",
+  "states": {
+    "normal": {
+      "label": "通常時",
+      "shoot": "left",
+      "spins": null,
+      "lotteries": [
+        {
+          "id": "zugara",
+          "odds": 437,
+          "outcomes": [
+            { "label": "1stバトル敗北", "payout": 1000, "weight": 50, "next": "kyusen" },
+            { "label": "1stバトル勝利", "payout": 1000, "weight": 25, "next": "lt" },
+            { "label": "GARO CHARGE", "payout": 1500, "weight": 25, "next": "lt" }
+          ]
+        },
+        {
+          "id": "garoCharge300",
+          "odds": 1733.1,
+          "outcomes": [
+            { "label": "GARO CHARGE", "payout": 300, "weight": 1, "next": "kyusen" }
+          ]
+        }
+      ]
+    },
+    "kyusen": {
+      "label": "玖千ノ宴モード",
+      "shoot": "left",
+      "spins": 40,
+      "onExhaust": "normal",
+      "lotteries": [
+        {
+          "id": "kyusen",
+          "odds": 199,
+          "outcomes": [
+            { "label": "BONUS 300", "payout": 300, "weight": 11.4, "next": "kyusen" },
+            { "label": "BONUS 1000", "payout": 1000, "weight": 45.3, "next": "kyusen" },
+            { "label": "BONUS 1500", "payout": 1500, "weight": 0.3, "next": "kyusen" },
+            { "label": "BONUS 9000（LT突入）", "payout": 9000, "weight": 14.19, "next": "lt" },
+            { "label": "BONUS 9000", "payout": 9000, "weight": 28.81, "next": "kyusen" }
+          ]
+        }
+      ]
+    },
+    "lt": {
+      "label": "真魔戒RUSH LT",
+      "shoot": "right",
+      "spins": 130,
+      "onExhaust": "kyusen",
+      "lotteries": [
+        {
+          "id": "lt",
+          "odds": 95.1,
+          "outcomes": [
+            { "label": "BONUS", "payout": 1500, "weight": 55, "next": "lt" },
+            { "label": "PREMIUM BONUS 6000", "payout": 6000, "weight": 22.5, "next": "lt" },
+            { "label": "PREMIUM BONUS 7500", "payout": 7500, "weight": 22.5, "next": "lt" }
+          ]
+        }
+      ]
+    }
+  }
+}

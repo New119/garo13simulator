@@ -1,0 +1,66 @@
+import type { PlayConfig } from '../engine/types';
+import { EXCHANGE_OPTIONS } from '../stats/theory';
+
+interface Props {
+  config: PlayConfig;
+  onChange: (c: PlayConfig) => void;
+  disabled?: boolean;
+}
+
+export function ConfigForm({ config, onChange, disabled }: Props) {
+  const set = <K extends keyof PlayConfig>(k: K, v: PlayConfig[K]) => onChange({ ...config, [k]: v });
+  return (
+    <fieldset className="config" disabled={disabled}>
+      <label>
+        回転率（1,000円あたり）
+        <input
+          type="number"
+          min={5}
+          max={40}
+          step={0.1}
+          value={config.spinsPer1000Yen}
+          onChange={(e) => set('spinsPer1000Yen', Math.max(1, Number(e.target.value) || 1))}
+        />
+      </label>
+      <label>
+        交換率
+        <select value={config.exchangeBallsPer100Yen} onChange={(e) => set('exchangeBallsPer100Yen', Number(e.target.value))}>
+          {EXCHANGE_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={config.useHeldBalls} onChange={(e) => set('useHeldBalls', e.target.checked)} />
+        持ち玉で遊技する
+      </label>
+      <details>
+        <summary>詳細設定</summary>
+        <label>
+          払い出しの純増率（大当り中の打ち出しを差し引く）
+          <input
+            type="number"
+            min={0.5}
+            max={1}
+            step={0.01}
+            value={Number(config.netPayoutRatio.toFixed(3))}
+            onChange={(e) => set('netPayoutRatio', Math.min(1, Math.max(0, Number(e.target.value))))}
+          />
+        </label>
+        <label>
+          右打ち中 1回転あたりの玉の増減
+          <input
+            type="number"
+            min={-5}
+            max={5}
+            step={0.1}
+            value={config.rightBallsPerSpin}
+            onChange={(e) => set('rightBallsPerSpin', Number(e.target.value))}
+          />
+        </label>
+      </details>
+    </fieldset>
+  );
+}
