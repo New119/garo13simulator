@@ -110,8 +110,19 @@ describe('Session / simulate', () => {
     expect(completedCount).toBeGreaterThan(0);
   });
 
+  it('当り後に通常時へ戻ったら終了する', () => {
+    for (let seed = 0; seed < 100; seed++) {
+      const s = new Session(spec, { ...DEFAULT_CONFIG, stopAfterChain: true, completeLimit: 0 }, seed);
+      for (let i = 0; i < 100000 && !s.ended; i++) s.spin();
+      expect(s.chainDone).toBe(true);
+      expect(s.firstHits).toBe(1);
+      expect(s.machine.state).toBe('normal');
+      expect(s.spin()).toBeNull();
+    }
+  });
+
   it('予算ありの1日は、予算到達で途中終了する日がある', () => {
-    const r = simulate(spec, { config: { ...DEFAULT_CONFIG, budgetYen: 10000 }, days: 200, normalSpinsPerDay: 3000, seed: 5, slumpDays: 0 });
+    const r = simulate(spec, { config: { ...DEFAULT_CONFIG, budgetYen: 10000, stopAfterChain: false }, days: 200, normalSpinsPerDay: 3000, seed: 5, slumpDays: 0 });
     expect(r.days.some((d) => d.busted)).toBe(true);
     for (const d of r.days) {
       expect(d.cash).toBeLessThanOrEqual(10000);
@@ -121,14 +132,14 @@ describe('Session / simulate', () => {
 
   it('初当り 1 回あたりの払い出しが理論値に近い', () => {
     const t = computeTheory(spec);
-    const r = simulate(spec, { config: { ...DEFAULT_CONFIG, completeLimit: 0 }, days: 2000, normalSpinsPerDay: 3000, seed: 1, slumpDays: 0 });
+    const r = simulate(spec, { config: { ...DEFAULT_CONFIG, completeLimit: 0, stopAfterChain: false }, days: 2000, normalSpinsPerDay: 3000, seed: 1, slumpDays: 0 });
     const perFirst = r.totals.payout / r.totals.firstHits;
     expect(Math.abs(perFirst / t.perFirstHit.payout - 1)).toBeLessThan(0.03);
   });
 
   it('現金のみ・ボーダー丁度なら平均収支はほぼ 0', () => {
     const t = computeTheory(spec);
-    const cfg = { ...DEFAULT_CONFIG, useHeldBalls: false, exchangeBallsPer100Yen: 25, completeLimit: 0 };
+    const cfg = { ...DEFAULT_CONFIG, useHeldBalls: false, exchangeBallsPer100Yen: 25, completeLimit: 0, stopAfterChain: false };
     const border = computeBorder(t, cfg, 25).spinsPer1000Yen;
     const r = simulate(spec, { config: { ...cfg, spinsPer1000Yen: border }, days: 4000, normalSpinsPerDay: 3000, seed: 3, slumpDays: 0 });
     const invest = r.days.reduce((a, d) => a + d.cash, 0);

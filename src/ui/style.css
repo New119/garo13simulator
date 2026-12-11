@@ -108,3 +108,4 @@ footer { margin-top: 24px; font-size: 0.75rem; color: var(--muted); line-height:
 .budget.complete { margin-top: 4px; }
 .reel.completed { background: linear-gradient(160deg, #4a3a0a, #0e0f12 75%); outline: 2px solid var(--accent); }
 .complete-title { color: var(--accent); font-size: 1.8rem; font-weight: bold; letter-spacing: 0.15em; }
+.end-title.done { color: var(--accent); }

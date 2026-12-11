@@ -58,6 +58,10 @@ export function ConfigForm({ config, onChange, disabled }: Props) {
         />
         コンプリート（払い出し {COMPLETE_LIMIT.toLocaleString('ja-JP')}個で遊技終了）
       </label>
+      <label className="check">
+        <input type="checkbox" checked={config.stopAfterChain} onChange={(e) => set('stopAfterChain', e.target.checked)} />
+        当りの後、連チャンが終わって通常時に戻ったら終了
+      </label>
       <details>
         <summary>詳細設定</summary>
         <label>

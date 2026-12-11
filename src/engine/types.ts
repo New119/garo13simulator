@@ -54,6 +54,8 @@ export interface PlayConfig {
   budgetYen: number;
   /** コンプリート：大当りの払い出し合計がこの数に達したら遊技終了。0 = なし */
   completeLimit: number;
+  /** 当りの後、連チャンが終わって通常時に戻った時点で終了する */
+  stopAfterChain: boolean;
 }
 
 export const LEND_YEN_PER_BALL = 4;
@@ -67,4 +69,5 @@ export const DEFAULT_CONFIG: PlayConfig = {
   rightBallsPerSpin: 0,
   budgetYen: 0,
   completeLimit: 95000,
+  stopAfterChain: true,
 };

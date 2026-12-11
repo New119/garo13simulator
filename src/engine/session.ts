@@ -47,6 +47,8 @@ export class Session {
   busted = false;
   /** コンプリート（上限出玉に到達）して終了したか */
   completed = false;
+  /** 当り → 連チャン終了 → 通常時に戻って終了したか */
+  chainDone = false;
 
   private ballsPerLeftSpin: number;
 
@@ -125,12 +127,18 @@ export class Session {
       });
       if (first) this.sinceHit = 0;
     }
+
+    // 当り後の状態（玖千ノ宴・LT など）が終わって通常時に戻ったら終了
+    const normal = this.spec.initialState;
+    if (this.config.stopAfterChain && r.state !== normal && r.nextState === normal) {
+      this.chainDone = true;
+    }
     return r;
   }
 
   /** 予算切れ・コンプリートのどちらかで遊技が終わったか */
   get ended(): boolean {
-    return this.busted || this.completed;
+    return this.busted || this.completed || this.chainDone;
   }
 
   /** 予算内で次の回転分の玉を用意できるか */

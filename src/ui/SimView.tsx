@@ -72,6 +72,7 @@ export function SimView({ config, setConfig }: { config: PlayConfig; setConfig: 
         <p className="muted small">
           1日は「通常時の回転数が規定数に達し、連チャンが終わって通常時に戻った時点」で終わりです。
           {config.budgetYen > 0 && <>予算 {plainYen(config.budgetYen)} を使い切った場合は、その時点（連チャン中でも）で終わります。</>}
+          {config.stopAfterChain && <>当りの後、連チャンが終わって通常時に戻った時点でも終わります（当らなければ規定の回転数まで）。</>}
           {config.completeLimit > 0 && <>払い出しが {num(config.completeLimit)}個に達した場合も、その時点でコンプリートとして終わります。</>}
           {config.budgetYen === 0 && (
             <>
@@ -132,6 +133,7 @@ function SimResultView({
         </div>
         {req.config.budgetYen > 0 && <BudgetStats req={req} res={res} />}
         {req.config.completeLimit > 0 && <CompleteStats req={req} res={res} />}
+        {req.config.stopAfterChain && <ChainStopStats res={res} />}
         <Histogram bins={histogram(profits, 40, [lo, hi])} xLabel="1日の収支（円）" signColor />
       </section>
 
@@ -172,6 +174,24 @@ function SimResultView({
         <h4>初当り1回あたりの大当り回数（通常時に戻るまで）</h4>
         <Histogram bins={chainHist} xLabel="大当り回数" />
       </section>
+    </>
+  );
+}
+
+function ChainStopStats({ res }: { res: SimResult }) {
+  const done = res.days.filter((d) => d.chainDone);
+  const won = done.filter((d) => d.profit > 0);
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+  const avgProfit = avg(done.map((d) => d.profit));
+  return (
+    <>
+      <h4>当り → 連チャン終了で終了した回</h4>
+      <div className="stats">
+        <Stat label="連チャン終了で終わった回" value={pct(done.length / res.days.length)} sub={`${num(done.length)}回 / ${num(res.days.length)}回`} />
+        <Stat label="その回の勝率" value={done.length ? pct(won.length / done.length) : '—'} />
+        <Stat label="その回の平均収支" value={done.length ? yen(avgProfit) : '—'} tone={avgProfit} />
+        <Stat label="その回の平均投資" value={done.length ? plainYen(avg(done.map((d) => d.cash))) : '—'} />
+      </div>
     </>
   );
 }

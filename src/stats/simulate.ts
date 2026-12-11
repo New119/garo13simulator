@@ -23,6 +23,8 @@ export interface DayResult {
   busted: boolean;
   /** コンプリートで終了した日か */
   completed: boolean;
+  /** 連チャン終了で通常時に戻って終了した日か */
+  chainDone: boolean;
   normalSpins: number;
 }
 
@@ -119,6 +121,7 @@ export function simulate(spec: MachineSpec, req: SimRequest, onProgress?: (done:
       maxHamari: s.maxHamari,
       busted: s.busted,
       completed: s.completed,
+      chainDone: s.chainDone,
       normalSpins: s.normalSpins,
     });
     totals.normalSpins += s.normalSpins;

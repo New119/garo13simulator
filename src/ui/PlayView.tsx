@@ -107,6 +107,15 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
                 通常時 {num(session.normalSpins)} 回転・初当り {session.firstHits} 回・大当り {session.hits.length} 回
               </span>
             </>
+          ) : session.chainDone ? (
+            <>
+              <span className="end-title done">終了</span>
+              <span>連チャンが終わり、通常時に戻りました</span>
+              <span className={`end-profit ${session.profit >= 0 ? 'pos' : 'neg'}`}>収支 {yen(session.profit)}</span>
+              <span className="muted small">
+                初当りまで {num(session.normalSpins)} 回転・大当り {session.hits.length} 回・払い出し {num(session.totalPayout)}個
+              </span>
+            </>
           ) : ended ? (
             <>
               <span className="end-title">終了</span>
