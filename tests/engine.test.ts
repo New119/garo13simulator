@@ -84,6 +84,26 @@ describe('Session / simulate', () => {
     expect(a.hits.length).toBe(b.hits.length);
   });
 
+  it('予算を超えて投資しない（持ち玉あり・なし）', () => {
+    for (const useHeldBalls of [true, false]) {
+      for (let seed = 0; seed < 50; seed++) {
+        const s = new Session(spec, { ...DEFAULT_CONFIG, useHeldBalls, budgetYen: 20000 }, seed);
+        for (let i = 0; i < 20000 && !s.busted; i++) s.spin();
+        expect(s.cash).toBeLessThanOrEqual(20000);
+        if (s.busted) expect(s.spin()).toBeNull();
+      }
+    }
+  });
+
+  it('予算ありの1日は、予算到達で途中終了する日がある', () => {
+    const r = simulate(spec, { config: { ...DEFAULT_CONFIG, budgetYen: 10000 }, days: 200, normalSpinsPerDay: 3000, seed: 5, slumpDays: 0 });
+    expect(r.days.some((d) => d.busted)).toBe(true);
+    for (const d of r.days) {
+      expect(d.cash).toBeLessThanOrEqual(10000);
+      if (d.busted) expect(d.profit).toBeGreaterThanOrEqual(-10000);
+    }
+  });
+
   it('初当り 1 回あたりの払い出しが理論値に近い', () => {
     const t = computeTheory(spec);
     const r = simulate(spec, { config: DEFAULT_CONFIG, days: 2000, normalSpinsPerDay: 3000, seed: 1, slumpDays: 0 });

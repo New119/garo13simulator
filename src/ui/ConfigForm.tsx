@@ -1,6 +1,8 @@
 import type { PlayConfig } from '../engine/types';
 import { EXCHANGE_OPTIONS } from '../stats/theory';
 
+const BUDGETS = [0, 10000, 20000, 30000, 50000, 70000, 100000, 150000, 200000];
+
 interface Props {
   config: PlayConfig;
   onChange: (c: PlayConfig) => void;
@@ -28,6 +30,16 @@ export function ConfigForm({ config, onChange, disabled }: Props) {
           {EXCHANGE_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        予算（投資の上限）
+        <select value={BUDGETS.includes(config.budgetYen) ? config.budgetYen : -1} onChange={(e) => set('budgetYen', Number(e.target.value))}>
+          {BUDGETS.map((b) => (
+            <option key={b} value={b}>
+              {b === 0 ? '無制限' : `${(b / 10000).toLocaleString('ja-JP')}万円で終了`}
             </option>
           ))}
         </select>

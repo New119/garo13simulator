@@ -50,6 +50,8 @@ export interface PlayConfig {
   netPayoutRatio: number;
   /** 右打ち中 1 回転あたりの玉の増減（電サポ中の増減） */
   rightBallsPerSpin: number;
+  /** 予算（現金投資の上限・円）。使い切ったらその時点で終了。0 = 無制限 */
+  budgetYen: number;
 }
 
 export const LEND_YEN_PER_BALL = 4;
@@ -61,4 +63,5 @@ export const DEFAULT_CONFIG: PlayConfig = {
   useHeldBalls: true,
   netPayoutRatio: 14 / 15,
   rightBallsPerSpin: 0,
+  budgetYen: 0,
 };

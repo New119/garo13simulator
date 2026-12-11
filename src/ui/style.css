@@ -95,3 +95,11 @@ tr.first td { color: var(--accent); }
 
 footer { margin-top: 24px; font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
 .nw { white-space: nowrap; }
+
+/* 予算 */
+.budget { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.budget-bar { flex: 1; height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; }
+.budget-bar div { height: 100%; background: var(--neg); }
+.reel.ended { outline: 2px solid var(--neg); }
+.end-title { color: var(--neg); font-size: 1.6rem; font-weight: bold; letter-spacing: 0.2em; }
+.end-profit { font-size: 1.2rem; font-weight: bold; }

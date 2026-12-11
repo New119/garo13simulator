@@ -19,6 +19,9 @@ export interface DayResult {
   firstHits: number;
   hits: number;
   maxHamari: number;
+  /** 予算を使い切って終了した日か */
+  busted: boolean;
+  normalSpins: number;
 }
 
 export interface SimResult {
@@ -70,6 +73,7 @@ export function simulate(spec: MachineSpec, req: SimRequest, onProgress?: (done:
     while (s.normalSpins < req.normalSpinsPerDay || s.machine.state !== normal) {
       const before = s.sinceHit;
       const r = s.spin();
+      if (!r) break; // 予算を使い切った
       if (r.hit) {
         if (r.state === normal) {
           firstHitSpins.push(before + 1);
@@ -93,6 +97,11 @@ export function simulate(spec: MachineSpec, req: SimRequest, onProgress?: (done:
         slump.push({ spin: s.totalSpins, diff: s.diffBalls });
       }
     }
+    if (inChain) {
+      // 予算切れで連チャン途中に終わった場合
+      chainCounts.push(chainHits);
+      chainPayouts.push(chainPayout);
+    }
     if (record) {
       slump.push({ spin: s.totalSpins, diff: s.diffBalls });
       slumps.push(slump);
@@ -105,6 +114,8 @@ export function simulate(spec: MachineSpec, req: SimRequest, onProgress?: (done:
       firstHits: s.firstHits,
       hits: s.hits.length,
       maxHamari: s.maxHamari,
+      busted: s.busted,
+      normalSpins: s.normalSpins,
     });
     totals.normalSpins += s.normalSpins;
     totals.totalSpins += s.totalSpins;

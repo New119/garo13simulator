@@ -29,20 +29,25 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
   const step = (n: number) => {
     let r: SpinResult | null = null;
     for (let i = 0; i < n; i++) {
-      r = session.spin();
+      const x = session.spin();
+      if (!x) break; // 予算終了
+      r = x;
       if (r.hit) break; // 当りはまとめて流さず、その回転で止めて表示する
     }
-    setLast(r);
+    if (r) setLast(r);
+    if (session.busted) setAuto(false);
     rerender();
   };
 
   const skipToHit = () => {
     let r: SpinResult | null = null;
     for (let i = 0; i < SKIP_LIMIT; i++) {
-      r = session.spin();
+      const x = session.spin();
+      if (!x) break;
+      r = x;
       if (r.hit) break;
     }
-    setLast(r);
+    if (r) setLast(r);
     rerender();
   };
 
@@ -60,6 +65,8 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
   const st = m.stateSpec;
   const remaining = m.remaining;
   const recentHits = session.hits.slice(-30).reverse();
+  const ended = session.busted;
+  const budget = config.budgetYen;
 
   return (
     <div className="play">
@@ -69,8 +76,24 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
           <strong>{st.label}</strong>
           {remaining !== null && <span className="remain">残り {remaining} 回転</span>}
         </div>
-        <div className={`reel ${last?.hit ? 'hit' : ''}`} aria-live="polite">
-          {last === null ? (
+        {budget > 0 && (
+          <div className="budget">
+            <span>予算 {plainYen(budget)}</span>
+            <div className="budget-bar">
+              <div style={{ width: `${Math.min(100, (session.cash / budget) * 100)}%` }} />
+            </div>
+            <span>残り {plainYen(Math.max(0, budget - session.cash))}</span>
+          </div>
+        )}
+        <div className={`reel ${ended ? 'ended' : last?.hit ? 'hit' : ''}`} aria-live="polite">
+          {ended ? (
+            <>
+              <span className="end-title">終了</span>
+              <span>予算 {plainYen(budget)} を使い切りました</span>
+              <span className={`end-profit ${session.profit >= 0 ? 'pos' : 'neg'}`}>収支 {yen(session.profit)}</span>
+              <span className="muted small">通常時 {num(session.normalSpins)} 回転・初当り {session.firstHits} 回</span>
+            </>
+          ) : last === null ? (
             <span className="idle">回して開始</span>
           ) : last.hit ? (
             <>
@@ -86,18 +109,23 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
           )}
         </div>
         <div className="buttons">
-          <button className="primary" onClick={() => step(1)} disabled={auto}>
+          <button className="primary" onClick={() => step(1)} disabled={auto || ended}>
             1回転
           </button>
-          <button onClick={() => step(10)} disabled={auto}>
+          <button onClick={() => step(10)} disabled={auto || ended}>
             10回転
           </button>
-          <button onClick={skipToHit} disabled={auto}>
+          <button onClick={skipToHit} disabled={auto || ended}>
             当りまで
           </button>
-          <button className={auto ? 'active' : ''} onClick={() => setAuto((a) => !a)}>
+          <button className={auto ? 'active' : ''} onClick={() => setAuto((a) => !a)} disabled={ended}>
             {auto ? '停止' : 'オート'}
           </button>
+          {ended && (
+            <button className="primary" onClick={() => setSeed((Math.random() * 2 ** 32) >>> 0)}>
+              もう一度打つ
+            </button>
+          )}
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="オートの速さ">
             {SPEEDS.map((s, i) => (
               <option key={s.label} value={i}>

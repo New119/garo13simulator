@@ -43,6 +43,8 @@ export class Session {
   firstHits = 0;
   /** 通常時から LT に入った回数（初当りからの LT 突入） */
   ltEntries = 0;
+  /** 予算を使い切って終了したか */
+  busted = false;
 
   private ballsPerLeftSpin: number;
 
@@ -65,7 +67,15 @@ export class Session {
     return this.held * this.yenPerBall - this.cash;
   }
 
-  spin(): SpinResult {
+  /**
+   * 1 回転する。予算を使い切って次の玉を借りられないときは終了扱いにして null を返す。
+   */
+  spin(): SpinResult | null {
+    if (this.busted) return null;
+    if (this.machine.stateSpec.shoot === 'left' && !this.canAfford(this.ballsPerLeftSpin)) {
+      this.busted = true;
+      return null;
+    }
     const r = this.machine.spin();
     this.totalSpins++;
 
@@ -108,6 +118,19 @@ export class Session {
       if (first) this.sinceHit = 0;
     }
     return r;
+  }
+
+  /** 予算内で次の回転分の玉を用意できるか */
+  private canAfford(balls: number): boolean {
+    const budget = this.config.budgetYen;
+    if (!budget) return true;
+    if (this.config.useHeldBalls) {
+      if (this.held >= balls) return true;
+      const unit = 500 / LEND_YEN_PER_BALL;
+      const need = Math.ceil((balls - this.held) / unit);
+      return this.cash + need * 500 <= budget;
+    }
+    return this.cash + balls * LEND_YEN_PER_BALL <= budget + 1e-9;
   }
 
   /** 玉を使う。持ち玉が足りなければ現金で借りる。 */

@@ -70,8 +70,14 @@ export function SimView({ config, setConfig }: { config: PlayConfig; setConfig: 
           </label>
         </fieldset>
         <p className="muted small">
-          1日は「通常時の回転数が規定数に達し、連チャンが終わって通常時に戻った時点」で終わりです。理論上の1日の期待収支（現金投資のみで計算）：
-          <strong className={expected >= 0 ? 'pos' : 'neg'}> {yen(expected)}</strong>
+          1日は「通常時の回転数が規定数に達し、連チャンが終わって通常時に戻った時点」で終わりです。
+          {config.budgetYen > 0 && <>予算 {plainYen(config.budgetYen)} を使い切った場合は、その時点（連チャン中でも）で終わります。</>}
+          {config.budgetYen === 0 && (
+            <>
+              理論上の1日の期待収支（現金投資のみで計算）：
+              <strong className={expected >= 0 ? 'pos' : 'neg'}> {yen(expected)}</strong>
+            </>
+          )}
         </p>
         {running ? (
           <div className="run">
@@ -123,6 +129,7 @@ function SimResultView({
           <Stat label="合計" value={yen(profits.reduce((a, b) => a + b, 0))} />
           <Stat label="計算時間" value={`${(t.elapsedMs / 1000).toFixed(2)}秒`} />
         </div>
+        {req.config.budgetYen > 0 && <BudgetStats req={req} res={res} />}
         <Histogram bins={histogram(profits, 40, [lo, hi])} xLabel="1日の収支（円）" signColor />
       </section>
 
@@ -163,6 +170,27 @@ function SimResultView({
         <h4>初当り1回あたりの大当り回数（通常時に戻るまで）</h4>
         <Histogram bins={chainHist} xLabel="大当り回数" />
       </section>
+    </>
+  );
+}
+
+function BudgetStats({ req, res }: { req: SimRequest; res: SimResult }) {
+  const busted = res.days.filter((d) => d.busted);
+  const finished = res.days.filter((d) => !d.busted);
+  const avgSpins = busted.length ? busted.reduce((a, d) => a + d.normalSpins, 0) / busted.length : 0;
+  return (
+    <>
+      <h4>予算 {plainYen(req.config.budgetYen)} で終了した日</h4>
+      <div className="stats">
+        <Stat label="予算を使い切った日" value={pct(busted.length / res.days.length)} sub={`${num(busted.length)}日 / ${num(res.days.length)}日`} />
+        <Stat label="終了までの平均回転数" value={`${num(avgSpins)}回転`} sub="使い切った日の通常時回転数" />
+        <Stat label="最後まで打てた日の勝率" value={finished.length ? pct(finished.filter((d) => d.profit > 0).length / finished.length) : '—'} sub={`${num(finished.length)}日`} />
+        <Stat
+          label="最後まで打てた日の平均収支"
+          value={finished.length ? yen(finished.reduce((a, d) => a + d.profit, 0) / finished.length) : '—'}
+          tone={finished.reduce((a, d) => a + d.profit, 0)}
+        />
+      </div>
     </>
   );
 }
