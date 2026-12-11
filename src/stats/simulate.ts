@@ -21,6 +21,8 @@ export interface DayResult {
   maxHamari: number;
   /** 予算を使い切って終了した日か */
   busted: boolean;
+  /** コンプリートで終了した日か */
+  completed: boolean;
   normalSpins: number;
 }
 
@@ -88,6 +90,7 @@ export function simulate(spec: MachineSpec, req: SimRequest, onProgress?: (done:
         chainHits++;
         chainPayout += r.hit.payout;
       }
+      if (s.completed) break; // コンプリート
       if (inChain && r.nextState === normal) {
         chainCounts.push(chainHits);
         chainPayouts.push(chainPayout);
@@ -98,7 +101,7 @@ export function simulate(spec: MachineSpec, req: SimRequest, onProgress?: (done:
       }
     }
     if (inChain) {
-      // 予算切れで連チャン途中に終わった場合
+      // 予算切れ・コンプリートで連チャン途中に終わった場合
       chainCounts.push(chainHits);
       chainPayouts.push(chainPayout);
     }
@@ -115,6 +118,7 @@ export function simulate(spec: MachineSpec, req: SimRequest, onProgress?: (done:
       hits: s.hits.length,
       maxHamari: s.maxHamari,
       busted: s.busted,
+      completed: s.completed,
       normalSpins: s.normalSpins,
     });
     totals.normalSpins += s.normalSpins;

@@ -52,6 +52,8 @@ export interface PlayConfig {
   rightBallsPerSpin: number;
   /** 予算（現金投資の上限・円）。使い切ったらその時点で終了。0 = 無制限 */
   budgetYen: number;
+  /** コンプリート：大当りの払い出し合計がこの数に達したら遊技終了。0 = なし */
+  completeLimit: number;
 }
 
 export const LEND_YEN_PER_BALL = 4;
@@ -64,4 +66,5 @@ export const DEFAULT_CONFIG: PlayConfig = {
   netPayoutRatio: 14 / 15,
   rightBallsPerSpin: 0,
   budgetYen: 0,
+  completeLimit: 95000,
 };

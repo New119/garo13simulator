@@ -103,3 +103,8 @@ footer { margin-top: 24px; font-size: 0.75rem; color: var(--muted); line-height:
 .reel.ended { outline: 2px solid var(--neg); }
 .end-title { color: var(--neg); font-size: 1.6rem; font-weight: bold; letter-spacing: 0.2em; }
 .end-profit { font-size: 1.2rem; font-weight: bold; }
+
+.budget.complete .budget-bar div { background: var(--accent); }
+.budget.complete { margin-top: 4px; }
+.reel.completed { background: linear-gradient(160deg, #4a3a0a, #0e0f12 75%); outline: 2px solid var(--accent); }
+.complete-title { color: var(--accent); font-size: 1.8rem; font-weight: bold; letter-spacing: 0.15em; }

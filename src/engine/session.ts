@@ -45,6 +45,8 @@ export class Session {
   ltEntries = 0;
   /** 予算を使い切って終了したか */
   busted = false;
+  /** コンプリート（上限出玉に到達）して終了したか */
+  completed = false;
 
   private ballsPerLeftSpin: number;
 
@@ -71,7 +73,7 @@ export class Session {
    * 1 回転する。予算を使い切って次の玉を借りられないときは終了扱いにして null を返す。
    */
   spin(): SpinResult | null {
-    if (this.busted) return null;
+    if (this.ended) return null;
     if (this.machine.stateSpec.shoot === 'left' && !this.canAfford(this.ballsPerLeftSpin)) {
       this.busted = true;
       return null;
@@ -95,6 +97,12 @@ export class Session {
     }
 
     if (r.hit) {
+      // コンプリート：上限に達したら、その大当りの途中でも打ち止め
+      const limit = this.config.completeLimit;
+      if (limit > 0 && this.totalPayout + r.hit.payout >= limit) {
+        r.hit.payout = limit - this.totalPayout;
+        this.completed = true;
+      }
       const net = r.hit.payout * this.config.netPayoutRatio;
       this.held += net;
       this.diffBalls += net;
@@ -118,6 +126,11 @@ export class Session {
       if (first) this.sinceHit = 0;
     }
     return r;
+  }
+
+  /** 予算切れ・コンプリートのどちらかで遊技が終わったか */
+  get ended(): boolean {
+    return this.busted || this.completed;
   }
 
   /** 予算内で次の回転分の玉を用意できるか */

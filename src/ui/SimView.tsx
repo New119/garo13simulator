@@ -72,9 +72,10 @@ export function SimView({ config, setConfig }: { config: PlayConfig; setConfig: 
         <p className="muted small">
           1日は「通常時の回転数が規定数に達し、連チャンが終わって通常時に戻った時点」で終わりです。
           {config.budgetYen > 0 && <>予算 {plainYen(config.budgetYen)} を使い切った場合は、その時点（連チャン中でも）で終わります。</>}
+          {config.completeLimit > 0 && <>払い出しが {num(config.completeLimit)}個に達した場合も、その時点でコンプリートとして終わります。</>}
           {config.budgetYen === 0 && (
             <>
-              理論上の1日の期待収支（現金投資のみで計算）：
+              理論上の1日の期待収支（現金投資のみ・コンプリートは考慮せず計算）：
               <strong className={expected >= 0 ? 'pos' : 'neg'}> {yen(expected)}</strong>
             </>
           )}
@@ -130,6 +131,7 @@ function SimResultView({
           <Stat label="計算時間" value={`${(t.elapsedMs / 1000).toFixed(2)}秒`} />
         </div>
         {req.config.budgetYen > 0 && <BudgetStats req={req} res={res} />}
+        {req.config.completeLimit > 0 && <CompleteStats req={req} res={res} />}
         <Histogram bins={histogram(profits, 40, [lo, hi])} xLabel="1日の収支（円）" signColor />
       </section>
 
@@ -170,6 +172,22 @@ function SimResultView({
         <h4>初当り1回あたりの大当り回数（通常時に戻るまで）</h4>
         <Histogram bins={chainHist} xLabel="大当り回数" />
       </section>
+    </>
+  );
+}
+
+function CompleteStats({ req, res }: { req: SimRequest; res: SimResult }) {
+  const done = res.days.filter((d) => d.completed);
+  const avgSpins = done.length ? done.reduce((a, d) => a + d.normalSpins, 0) / done.length : 0;
+  const avgProfit = done.length ? done.reduce((a, d) => a + d.profit, 0) / done.length : 0;
+  return (
+    <>
+      <h4>コンプリート（払い出し {num(req.config.completeLimit)}個）で終了した日</h4>
+      <div className="stats">
+        <Stat label="コンプリートした日" value={pct(done.length / res.days.length, 2)} sub={`${num(done.length)}日 / ${num(res.days.length)}日`} />
+        <Stat label="到達までの平均回転数" value={done.length ? `${num(avgSpins)}回転` : '—'} sub="通常時回転数" />
+        <Stat label="コンプリート日の平均収支" value={done.length ? yen(avgProfit) : '—'} tone={avgProfit} />
+      </div>
     </>
   );
 }

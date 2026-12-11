@@ -1,6 +1,8 @@
 import type { PlayConfig } from '../engine/types';
 import { EXCHANGE_OPTIONS } from '../stats/theory';
 
+export const COMPLETE_LIMIT = 95000;
+
 const BUDGETS = [0, 10000, 20000, 30000, 50000, 70000, 100000, 150000, 200000];
 
 interface Props {
@@ -47,6 +49,14 @@ export function ConfigForm({ config, onChange, disabled }: Props) {
       <label className="check">
         <input type="checkbox" checked={config.useHeldBalls} onChange={(e) => set('useHeldBalls', e.target.checked)} />
         持ち玉で遊技する
+      </label>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={config.completeLimit > 0}
+          onChange={(e) => set('completeLimit', e.target.checked ? COMPLETE_LIMIT : 0)}
+        />
+        コンプリート（払い出し {COMPLETE_LIMIT.toLocaleString('ja-JP')}個で遊技終了）
       </label>
       <details>
         <summary>詳細設定</summary>

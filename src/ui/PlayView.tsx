@@ -35,7 +35,7 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
       if (r.hit) break; // 当りはまとめて流さず、その回転で止めて表示する
     }
     if (r) setLast(r);
-    if (session.busted) setAuto(false);
+    if (session.ended) setAuto(false);
     rerender();
   };
 
@@ -65,8 +65,9 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
   const st = m.stateSpec;
   const remaining = m.remaining;
   const recentHits = session.hits.slice(-30).reverse();
-  const ended = session.busted;
+  const ended = session.ended;
   const budget = config.budgetYen;
+  const limit = config.completeLimit;
 
   return (
     <div className="play">
@@ -85,8 +86,28 @@ export function PlayView({ config, setConfig }: { config: PlayConfig; setConfig:
             <span>残り {plainYen(Math.max(0, budget - session.cash))}</span>
           </div>
         )}
-        <div className={`reel ${ended ? 'ended' : last?.hit ? 'hit' : ''}`} aria-live="polite">
-          {ended ? (
+        {limit > 0 && (
+          <div className="budget complete">
+            <span>払い出し</span>
+            <div className="budget-bar">
+              <div style={{ width: `${Math.min(100, (session.totalPayout / limit) * 100)}%` }} />
+            </div>
+            <span>
+              {num(session.totalPayout)} / {num(limit)}個
+            </span>
+          </div>
+        )}
+        <div className={`reel ${session.completed ? 'completed' : ended ? 'ended' : last?.hit ? 'hit' : ''}`} aria-live="polite">
+          {session.completed ? (
+            <>
+              <span className="complete-title">COMPLETE</span>
+              <span>払い出し {num(limit)}個に到達。遊技終了です</span>
+              <span className={`end-profit ${session.profit >= 0 ? 'pos' : 'neg'}`}>収支 {yen(session.profit)}</span>
+              <span className="muted small">
+                通常時 {num(session.normalSpins)} 回転・初当り {session.firstHits} 回・大当り {session.hits.length} 回
+              </span>
+            </>
+          ) : ended ? (
             <>
               <span className="end-title">終了</span>
               <span>予算 {plainYen(budget)} を使い切りました</span>
